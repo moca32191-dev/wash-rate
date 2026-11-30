@@ -66,7 +66,7 @@ input[type=text],select,textarea{width:100%;padding:9px;border:1px solid var(--b
 <button class="chip" data-near="1">📍 Show my location</button>
 </div>
 <p><button class="btn" id="addBtn">+ Add toilet</button> <button class="chip" data-refresh="1">↻ Refresh</button></p>
-<p class="mut">How scores work: a Bayesian average. Every toilet starts with 2 neutral ratings of 3, so one or two ratings cannot push the score to an extreme. As more people rate, the score moves toward the real average. Distances are straight-line.</p>
+<p class="mut">How scores work: a Bayesian average. Every toilet starts with 30 neutral ratings of 3, so one or two ratings cannot push the score to an extreme. As more people rate, the score moves toward the real average. Distances are straight-line.</p>
 </main>
 <div id="pickbar">Tap the map to place the pin</div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
@@ -79,7 +79,7 @@ var SUPABASE_KEY="sb_publishable_CbLoKBERazUT8saSGrxLUg_3l5Yc9qi";
 /* Map centre: approximate position of UTMy. Change these numbers if the map opens in the wrong place. */
 var CENTER=[3.1729,101.7288];
 /* Bayesian score: PRIOR is the neutral starting score, K is how many "imaginary" neutral ratings each toilet starts with. */
-var PRIOR=3,K=2;
+var PRIOR=3,K=30;
 
 var LV=[
 {n:5,t:"Spotless",d:"Dry floor, no smell, soap and paper or water available, nothing broken."},

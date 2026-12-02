@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://moca32191-dev.github.io/wash-rate/sitemap.xml

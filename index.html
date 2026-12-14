@@ -8,6 +8,12 @@
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://moca32191-dev.github.io/wash-rate/">
 <meta name="theme-color" content="#0f8f6f">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wash Rate">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Wash Rate: find clean toilets near UTMy">
 <meta property="og:description" content="Community toilet cleanliness ratings, photos and map near UTMy, Kuala Lumpur.">
@@ -112,15 +118,19 @@ var sess=(await db.auth.getSession()).data.session;
 if(!sess){var a=await db.auth.signInAnonymously();if(a.error)throw a.error;sess=a.data.session}
 uid=sess&&sess.user?sess.user.id:null;
 await reload()}
-catch(e){setStatus("Could not connect: "+(e.message||e)+". You can still look around, but nothing will be saved.")}
+catch(e){var c=null;try{c=JSON.parse(localStorage.getItem("wr_cache")||"null")}catch(_){}
+if(c){S=mapRows(c);setStatus("Offline: showing the last saved data. Ratings and new toilets need a connection.");drawList()}
+else setStatus("Could not connect: "+(e.message||e)+". You can still look around, but nothing will be saved.")}
 setView("list")}
 async function reload(){
 var r=await db.from("toilets").select("*, reviews(*)").order("created_at");
 if(r.error){setStatus("Could not load toilets: "+r.error.message);return}
-S=r.data.map(function(t){return{id:t.id,by:t.created_by,name:t.name,type:t.type,lat:t.lat,lng:t.lng,official:t.official,photo:t.photo_url||"",
-reviews:(t.reviews||[]).map(function(v){return{r:v.rating,checks:v.checks||[],text:v.comment||"",photo:v.photo_url||"",time:new Date(v.created_at).toLocaleString([],{dateStyle:"short",timeStyle:"short"})}})}});
+try{localStorage.setItem("wr_cache",JSON.stringify(r.data))}catch(_){}
+S=mapRows(r.data);
 setStatus(S.length?"Shared data: everyone sees the same toilets and reviews.":"No toilets yet. Tap “+ Add toilet” to add the first one.");
 drawList()}
+function mapRows(rows){return rows.map(function(t){return{id:t.id,by:t.created_by,name:t.name,type:t.type,lat:t.lat,lng:t.lng,official:t.official,photo:t.photo_url||"",
+reviews:(t.reviews||[]).map(function(v){return{r:v.rating,checks:v.checks||[],text:v.comment||"",photo:v.photo_url||"",time:new Date(v.created_at).toLocaleString([],{dateStyle:"short",timeStyle:"short"})}})}});}
 async function upload(dataUrl){
 if(!dataUrl)return null;
 var blob=await (await fetch(dataUrl)).blob();
@@ -168,7 +178,7 @@ function initMap(){
 if(map)return;
 if(typeof L==="undefined"){document.getElementById("map").innerHTML='<p class="mut" style="padding:16px">The map could not load. Check your internet connection.</p>';return}
 map=L.map("map").setView(CENTER,16);
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(map);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,crossOrigin:true,attribution:"© OpenStreetMap contributors"}).addTo(map);
 layer=L.layerGroup().addTo(map);
 map.on("click",function(e){
 if(!picking)return;
@@ -274,6 +284,9 @@ else if(d.ck){var i=d.ck;cur.ck[i]=!cur.ck[i];el.classList.toggle("on",!!cur.ck[
 else if(d.sub)submitReview(el);
 else if(d.add)submitToilet(el)});
 start();
+</script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
 </body>
 </html>

@@ -66,11 +66,9 @@ input[type=text],select,textarea{width:100%;padding:9px;border:1px solid var(--b
 #pickbar{display:none;position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:1500;background:var(--ac);color:#fff;padding:10px 14px;border-radius:10px;text-align:center;font-weight:600}
 .legend{display:flex;gap:12px;font-size:13px;color:var(--mut);margin-bottom:10px;flex-wrap:wrap}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
-.rev img,.sheet img.big{cursor:zoom-in}
-#lb{display:none;position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.92);align-items:center;justify-content:center;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);cursor:zoom-out}
-#lb.show{display:flex}
-#lb img{max-width:100%;max-height:100%;object-fit:contain}
-#lb button{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:50%;width:40px;height:40px;font-size:22px;cursor:pointer}
+.zoom{display:block;width:fit-content;max-width:100%;cursor:zoom-in}
+.zoom input{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
+.zoom input:checked+img{position:fixed!important;inset:0;width:100%!important;height:100%!important;max-height:none!important;object-fit:contain!important;background:rgba(0,0,0,.92);z-index:3000;border-radius:0!important;margin:0!important;cursor:zoom-out}
 </style>
 </head>
 <body>
@@ -93,7 +91,6 @@ input[type=text],select,textarea{width:100%;padding:9px;border:1px solid var(--b
 <p class="mut">How scores work: a Bayesian average. Every toilet starts with 20 neutral ratings of 3, so one or two ratings cannot push the score to an extreme. As more people rate, the score moves toward the real average. Distances are straight-line.</p>
 </main>
 <div id="pickbar">Tap the map to place the pin</div>
-<div id="lb" aria-hidden="true"><button type="button" aria-label="Close photo">×</button><img alt=""></div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -213,7 +210,7 @@ function show(h){document.getElementById("sheet").innerHTML=h;document.getElemen
 function hide(){document.getElementById("modal").classList.remove("show")}
 function levels(sel){var h="";LV.forEach(function(l){h+='<button type="button" class="lvl'+(sel==l.n?' on':'')+'" data-lv="'+l.n+'"><b>'+l.n+'</b><span><b>'+l.t+'</b><br><span class="mut">'+l.d+'</span></span></button>'});return h}
 function detail(id){var t=S.filter(function(x){return x.id==id})[0];if(!t)return;
-var h='<button class="btn ghost" data-close="1">Close</button><h2>'+esc(t.name)+'</h2>'+(t.photo?'<img class="big" src="'+esc(t.photo)+'" alt="">':'')+
+var h='<button class="btn ghost" data-close="1">Close</button><h2>'+esc(t.name)+'</h2>'+(t.photo?'<label class="zoom"><input type="checkbox"><img class="big" src="'+esc(t.photo)+'" alt=""></label>':'')+
 '<p><span class="score">'+avg(t).toFixed(2)+'</span> / 5 <span class="mut">(Bayesian score)</span> · '+tl(t.type)+(pos?' · about '+fmt(dOf(t))+' away':'')+
 '<br><span class="mut">Raw average '+rawAvg(t).toFixed(2)+' from '+nrat(t)+(nrat(t)==1?' rating':' ratings')+'. Team rating '+t.official+' / 5 counts as one rating.</span></p>'+
 '<p><button class="btn" data-rate="'+t.id+'">Rate after use</button> <a class="btn ghost" target="_blank" rel="noopener" href="'+gmaps(t)+'">Directions</a></p>'+
@@ -221,7 +218,7 @@ var h='<button class="btn ghost" data-close="1">Close</button><h2>'+esc(t.name)+
 '<h3>Reviews</h3>';
 if(!t.reviews.length)h+='<p class="mut">No user reviews yet.</p>';
 t.reviews.slice().reverse().forEach(function(r){h+='<div class="rev"><b>'+r.r+' / 5</b> <span class="mut">· '+esc(r.time)+'</span><br>'+esc(r.text||"")+
-(r.checks.length?'<div class="mut">'+r.checks.map(esc).join(" · ")+'</div>':'')+(r.photo?'<br><img src="'+esc(r.photo)+'" alt="">':'')+'</div>'});
+(r.checks.length?'<div class="mut">'+r.checks.map(esc).join(" · ")+'</div>':'')+(r.photo?'<label class="zoom"><input type="checkbox"><img src="'+esc(r.photo)+'" alt=""></label>':'')+'</div>'});
 show(h)}
 function rateForm(id){cur={id:id,r:0,photo:"",ck:{}};
 var h='<button class="btn ghost" data-close="1">Cancel</button><h2>Rate this toilet</h2><p class="mut">Pick the level that matches the description.</p>'+levels(0)+
@@ -308,20 +305,6 @@ btn.addEventListener("click",function(){
 if(ev){ev.prompt();ev.userChoice.then(function(){ev=null});return}
 if(!ios){show('<button class="btn ghost" data-close="1">Close</button><h2>Install Wash Rate</h2><ol><li>Tap the <b>menu</b> button (three dots) in your browser.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Tap <b>Install</b>.</li></ol><p class="mut">If you do not see these, make sure you are using Chrome and open the website address, not a saved file.</p>');return}
 show('<button class="btn ghost" data-close="1">Close</button><h2>Install Wash Rate</h2><p>On iPhone, Apple only allows installing from Safari:</p><ol><li>Tap the <b>Share</b> button (square with an arrow) at the bottom.</li><li>Tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol><p class="mut">If you do not see Share, open this page in Safari first.</p>')})
-})();
-</script>
-<script>
-/* Tap a review photo (or the big toilet photo) to view it full screen. Tap anywhere or press Esc to close. */
-(function(){
-var lb=document.getElementById("lb"),im=lb.querySelector("img");
-function close(){lb.classList.remove("show");lb.setAttribute("aria-hidden","true");im.removeAttribute("src")}
-document.addEventListener("click",function(e){
-var t=e.target;
-if(t.tagName==="IMG"&&t.closest(".sheet")&&(t.closest(".rev")||t.classList.contains("big"))){
-e.stopPropagation();im.src=t.src;lb.classList.add("show");lb.setAttribute("aria-hidden","false")}
-},true);
-lb.addEventListener("click",close);
-document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});
 })();
 </script>
 </body>

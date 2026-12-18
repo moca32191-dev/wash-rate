@@ -68,7 +68,7 @@ button,select,input,textarea{font:inherit;color:var(--tx)}
 .lvl.on{border-color:var(--ac);outline:2px solid var(--ac)}
 .lvl b{min-width:22px}
 label.f{display:block;margin:10px 0 2px;font-weight:600}
-input[type=text],select,textarea{width:100%;padding:9px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
+input[type=text],input[type=email],input[type=password],select,textarea{width:100%;padding:9px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
 .rev{border-top:1px solid var(--bd);padding:8px 0}
 .rev img{width:96px;height:72px;object-fit:cover;border-radius:10px;margin-top:4px}
 .note{background:var(--card);border:1px dashed var(--bd);border-radius:12px;padding:8px 12px;margin-bottom:12px}
@@ -83,6 +83,8 @@ input[type=text],select,textarea{width:100%;padding:9px;border:1px solid var(--b
 .zoom input{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
 .zoom input:checked+img{position:fixed!important;inset:0;width:100%!important;height:100%!important;max-height:none!important;object-fit:contain!important;background:rgba(0,0,0,.92);z-index:3000;border-radius:0!important;margin:0!important;cursor:zoom-out}
 footer{margin-top:18px;text-align:center}
+.admin{background:var(--card);border:2px solid var(--ac2);border-radius:14px;padding:8px 12px;margin-bottom:12px}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:4000;background:var(--tx);color:var(--bg);padding:10px 14px;border-radius:12px;text-align:center;display:none}
 </style>
 </head>
 <body>
@@ -95,6 +97,7 @@ footer{margin-top:18px;text-align:center}
 <p class="sub">Find a clean toilet near UTMy before you need it.</p>
 <div class="stats" id="stats"></div>
 </header>
+<div id="adminbar"></div>
 <div class="note mut" id="status">Loading…</div>
 <div id="near"></div>
 <div class="bar" id="views"></div>
@@ -109,8 +112,9 @@ footer{margin-top:18px;text-align:center}
 <p><button class="btn" id="addBtn">+ Add toilet</button> <button class="chip" data-refresh="1">↻ Refresh</button></p>
 <p><button class="btn ghost" id="installBtn">📲 Install app</button></p>
 <p class="mut">How scores work: a Bayesian average. Every toilet starts with 20 neutral ratings of 3, so one or two ratings cannot push the score to an extreme. As more people rate, the score moves toward the real average. Distances are straight-line.</p>
-<footer class="mut">🌿 Made at UTMy. Please keep people out of photos. See a person in a photo? Open the toilet and tap “Report”.</footer>
+<footer class="mut">🌿 Made at UTMy. Please keep people out of photos. See a person in a photo? Open the toilet and tap “Report”. <button class="link" data-admin="1">Admin</button></footer>
 </main>
+<div id="toast"></div>
 <div id="pickbar">Tap the map to place the pin</div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
@@ -133,7 +137,7 @@ var LV=[
 var CK=["Dry floor","Soap available","Paper or water","No bad smell","Door locks"];
 var TYPES=[["m","Men"],["w","Women"],["a","Accessible / unisex"]];
 var REASONS=["A person is visible in the photo","Fake or wrong information","Inappropriate content","Other"];
-var db=null,uid=null,S=[],filter="all",view="list",sortBy="score",pos=null,map=null,layer=null,me=null,first=true,picking=false,cur={};
+var db=null,uid=null,isAdmin=false,reps=[],rch=null,S=[],filter="all",view="list",sortBy="score",pos=null,map=null,layer=null,me=null,first=true,picking=false,cur={};
 
 function setStatus(t){document.getElementById("status").textContent=t}
 async function start(){
@@ -143,6 +147,7 @@ db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 var sess=(await db.auth.getSession()).data.session;
 if(!sess){var a=await db.auth.signInAnonymously();if(a.error)throw a.error;sess=a.data.session}
 uid=sess&&sess.user?sess.user.id:null;
+await checkAdmin();
 await reload()}
 catch(e){var c=null;try{c=JSON.parse(localStorage.getItem("wr_cache")||"null")}catch(_){}
 if(c){S=mapRows(c);setStatus("Offline: showing the last saved data. Ratings and new toilets need a connection.");drawList()}
@@ -243,12 +248,12 @@ var h='<button class="btn ghost" data-close="1">Close</button><h2>'+esc(t.name)+
 '<br><span class="mut">Raw average '+rawAvg(t).toFixed(2)+' from '+nrat(t)+(nrat(t)==1?' rating':' ratings')+'. Team rating '+t.official+' / 5 counts as one rating.</span></p>'+
 '<p><button class="btn" data-rate="'+t.id+'">Rate after use</button> <a class="btn ghost" target="_blank" rel="noopener" href="'+gmaps(t)+'">Directions</a></p>'+
 '<p><button class="link" data-report="1" data-tid="'+esc(t.id)+'" data-rid="">🚩 Report this toilet or its photo</button></p>'+
-(uid&&t.by===uid?'<p><button class="btn danger" data-del="'+t.id+'">Delete this toilet</button><br><span class="mut">You added this toilet, so only you can delete it (for example if it was added by mistake, or a person is visible in the photo).</span></p>':'')+
+((uid&&t.by===uid)||isAdmin?'<p><button class="btn danger" data-del="'+t.id+'">Delete this toilet'+(isAdmin?' (admin)':'')+'</button>'+(isAdmin?'':'<br><span class="mut">You added this toilet, so only you can delete it (for example if it was added by mistake, or a person is visible in the photo).</span>')+'</p>':'')+
 '<h3>Reviews</h3>';
 if(!t.reviews.length)h+='<p class="mut">No user reviews yet.</p>';
 t.reviews.slice().reverse().forEach(function(r){h+='<div class="rev"><b>'+r.r+' / 5</b> <span class="mut">· '+esc(r.time)+'</span><br>'+esc(r.text||"")+
 (r.checks.length?'<div class="mut">'+r.checks.map(esc).join(" · ")+'</div>':'')+(r.photo?'<label class="zoom"><input type="checkbox"><img src="'+esc(r.photo)+'" alt=""></label>':'')+
-'<div>'+(uid&&r.by&&r.by===uid?'<button class="link" data-delrev="'+esc(r.id)+'" data-tid="'+esc(t.id)+'">🗑 Delete my review</button>':'<button class="link" data-report="1" data-tid="'+esc(t.id)+'" data-rid="'+esc(r.id)+'">🚩 Report</button>')+'</div></div>'});
+'<div>'+((uid&&r.by&&r.by===uid)||isAdmin?'<button class="link" data-delrev="'+esc(r.id)+'" data-tid="'+esc(t.id)+'">🗑 Delete '+(isAdmin&&!(uid&&r.by===uid)?'review (admin)':'my review')+'</button>':'<button class="link" data-report="1" data-tid="'+esc(t.id)+'" data-rid="'+esc(r.id)+'">🚩 Report</button>')+'</div></div>'});
 show(h)}
 function rateForm(id){cur={id:id,r:0,photo:"",ck:{}};
 var h='<button class="btn ghost" data-close="1">Cancel</button><h2>Rate this toilet</h2><p class="mut">Pick the level that matches the description.</p>'+levels(0)+
@@ -301,14 +306,16 @@ if(!db)return;
 if(!confirm("Delete this toilet and all its reviews? This cannot be undone."))return;
 btn.disabled=true;btn.textContent="Deleting…";
 var r=await db.from("toilets").delete().eq("id",id).select();
-if(r.error||!r.data||!r.data.length){alert("Could not delete. Only the person who added this toilet, on the same device, can delete it."+(r.error?" ("+r.error.message+")":""));btn.disabled=false;btn.textContent="Delete this toilet";return}
+if(r.error||!r.data||!r.data.length){alert("Could not delete. Only the person who added this toilet (or an admin) can delete it."+(r.error?" ("+r.error.message+")":""));btn.disabled=false;btn.textContent="Delete this toilet";return}
+if(isAdmin){await db.from("reports").delete().eq("toilet_id",String(id));await loadReports()}
 hide();await reload()}
 async function delReview(btn,rid,tid){
 if(!db)return;
 if(!confirm("Delete your review? This cannot be undone."))return;
 btn.disabled=true;btn.textContent="Deleting…";
 var r=await db.from("reviews").delete().eq("id",rid).select();
-if(r.error||!r.data||!r.data.length){alert("Could not delete. You can only delete reviews you wrote on this device."+(r.error?" ("+r.error.message+")":""));btn.disabled=false;btn.textContent="🗑 Delete my review";return}
+if(r.error||!r.data||!r.data.length){alert("Could not delete. You can only delete reviews you wrote (or be an admin)."+(r.error?" ("+r.error.message+")":""));btn.disabled=false;btn.textContent="🗑 Delete";return}
+if(isAdmin){await db.from("reports").delete().eq("review_id",String(rid));await loadReports()}
 await reload();detail(tid)}
 async function submitReport(btn){
 if(!db)return alert("The database is not connected yet.");
@@ -318,6 +325,74 @@ var res=await db.from("reports").insert({toilet_id:String(cur.tid),review_id:cur
 if(res.error)throw res.error;
 show('<h2>Thank you 🌿</h2><p>Your report was sent. The site owner will check it and remove the photo or post if needed.</p><button class="btn" data-close="1">Close</button>')}
 catch(e){alert("Could not send the report: "+(e.message||e));btn.disabled=false;btn.textContent="Send report"}}
+
+/* ---- admin: login, reports inbox, notifications ---- */
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){t.style.display="none"},6000)}
+function notify(m){toast(m);try{if("Notification" in window&&Notification.permission==="granted"){if(navigator.serviceWorker&&navigator.serviceWorker.ready){navigator.serviceWorker.ready.then(function(r){r.showNotification("Wash Rate",{body:m})})}else{new Notification("Wash Rate",{body:m})}}}catch(_){}}
+function drawAdminBar(){document.getElementById("adminbar").innerHTML=isAdmin?'<div class="admin">🛡 <b>Admin mode</b> <button class="chip" data-reps="1">🚩 Reports ('+reps.length+')</button> <button class="chip" data-logout="1">Log out</button></div>':""}
+async function checkAdmin(){
+isAdmin=false;
+if(db&&uid){var r=await db.from("admins").select("user_id").eq("user_id",uid).maybeSingle();isAdmin=!!(r.data&&r.data.user_id)}
+if(isAdmin){await loadReports();subscribeReports()}
+drawAdminBar()}
+async function loadReports(){
+var r=await db.from("reports").select("*").order("created_at",{ascending:false});
+reps=r.data||[];drawAdminBar()}
+function subscribeReports(){
+if(rch||!db)return;
+rch=db.channel("reports-live").on("postgres_changes",{event:"INSERT",schema:"public",table:"reports"},function(p){
+loadReports();notify("🚩 New report: "+((p.new&&p.new.reason)||""))}).subscribe()}
+function adminForm(){
+if(isAdmin)return reportsPanel();
+show('<button class="btn ghost" data-close="1">Cancel</button><h2>Admin login</h2><p class="mut">For the site owner only.</p><label class="f">Email</label><input type="email" id="ae" autocomplete="username"><label class="f">Password</label><input type="password" id="ap" autocomplete="current-password"><p><button class="btn" data-alogin="1">Log in</button></p>')}
+async function adminLogin(btn){
+if(!db)return alert("The database is not connected yet.");
+var em=document.getElementById("ae").value.trim(),pw=document.getElementById("ap").value;
+btn.disabled=true;btn.textContent="Logging in…";
+var r=await db.auth.signInWithPassword({email:em,password:pw});
+if(r.error){alert("Login failed: "+r.error.message);btn.disabled=false;btn.textContent="Log in";return}
+uid=r.data.user.id;await checkAdmin();
+if(!isAdmin){alert("This account is not an admin.");await adminLogout();return}
+try{if("Notification" in window&&Notification.permission==="default")Notification.requestPermission()}catch(_){}
+hide();await reload();toast("Admin mode on")}
+async function adminLogout(){
+if(rch&&db){db.removeChannel(rch);rch=null}
+isAdmin=false;reps=[];drawAdminBar();
+if(db){await db.auth.signOut();var a=await db.auth.signInAnonymously();uid=a.data&&a.data.session?a.data.session.user.id:null;await reload()}
+hide()}
+function findT(id){return S.filter(function(x){return String(x.id)==String(id)})[0]}
+function reportsPanel(){
+var h='<button class="btn ghost" data-close="1">Close</button><h2>🚩 Reports ('+reps.length+')</h2>';
+if(!reps.length)h+='<p class="mut">No reports. 🌿</p>';
+reps.forEach(function(p){
+var t=findT(p.toilet_id),rv=t&&p.review_id?t.reviews.filter(function(x){return String(x.id)==String(p.review_id)})[0]:null;
+var ph=rv?rv.photo:(t?t.photo:"");
+h+='<div class="rev"><b>'+esc(p.reason)+'</b> <span class="mut">· '+esc(new Date(p.created_at).toLocaleString([],{dateStyle:"short",timeStyle:"short"}))+'</span><br>'+
+(p.note?esc(p.note)+'<br>':'')+
+'<span class="mut">'+(t?'On: '+esc(t.name)+(rv?' (review)':''):'The post was already deleted.')+'</span>'+
+(ph?'<label class="zoom"><input type="checkbox"><img src="'+esc(ph)+'" alt=""></label>':'')+'<div>'+
+(t?'<button class="chip" data-open="'+esc(t.id)+'">Open</button> ':'')+
+(rv?'<button class="btn danger" data-rrev="'+esc(rv.id)+'" data-tid="'+esc(t.id)+'">Delete review</button> ':(t?'<button class="btn danger" data-rtoi="'+esc(t.id)+'">Delete toilet</button> ':''))+
+'<button class="chip" data-dismiss="'+esc(p.id)+'">Dismiss</button></div></div>'});
+show(h)}
+async function repDelReview(btn,rid,tid){
+if(!confirm("Delete this review?"))return;
+btn.disabled=true;
+var r=await db.from("reviews").delete().eq("id",rid).select();
+if(r.error||!r.data||!r.data.length){alert("Could not delete."+(r.error?" ("+r.error.message+")":""));btn.disabled=false;return}
+await db.from("reports").delete().eq("review_id",String(rid));
+await reload();await loadReports();reportsPanel()}
+async function repDelToilet(btn,tid){
+if(!confirm("Delete this toilet and all its reviews?"))return;
+btn.disabled=true;
+var r=await db.from("toilets").delete().eq("id",tid).select();
+if(r.error||!r.data||!r.data.length){alert("Could not delete."+(r.error?" ("+r.error.message+")":""));btn.disabled=false;return}
+await db.from("reports").delete().eq("toilet_id",String(tid));
+await reload();await loadReports();reportsPanel()}
+async function repDismiss(btn,id){
+btn.disabled=true;
+await db.from("reports").delete().eq("id",id);
+await loadReports();reportsPanel()}
 document.addEventListener("change",function(e){if(e.target.id=="pf"&&e.target.files[0])shrink(e.target.files[0],function(d){cur.photo=d;var p=document.getElementById("phst");if(p)p.textContent="Photo added ✓"})});
 document.addEventListener("click",function(e){var el=e.target.closest("button,.card,.modal");if(!el)return;var d=el.dataset;
 if(el.id=="modal"&&e.target===el)return hide();
@@ -334,6 +409,13 @@ else if(d.close){picking=false;document.getElementById("pickbar").style.display=
 else if(d.geo){locate(function(p){cur.lat=p.coords.latitude;cur.lng=p.coords.longitude;document.getElementById("locst").textContent=locText()})}
 else if(d.pick){cur.name=document.getElementById("nm").value;cur.type=document.getElementById("ty").value;hide();picking=true;document.getElementById("pickbar").style.display="block";setView("map")}
 else if(d.rate)rateForm(d.rate);
+else if(d.admin)adminForm();
+else if(d.alogin)adminLogin(el);
+else if(d.logout)adminLogout();
+else if(d.reps)reportsPanel();
+else if(d.dismiss)repDismiss(el,d.dismiss);
+else if(d.rrev)repDelReview(el,d.rrev,d.tid);
+else if(d.rtoi)repDelToilet(el,d.rtoi);
 else if(d.report)reportForm(d.tid,d.rid);
 else if(d.repsub)submitReport(el);
 else if(d.delrev)delReview(el,d.delrev,d.tid);

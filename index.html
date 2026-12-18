@@ -7,7 +7,7 @@
 <meta name="description" content="Wash Rate is a community map and rating site for toilet cleanliness near University of Tsukuba Malaysia (UTMy), Kuala Lumpur. Find the nearest clean toilet, see ratings, photos and distance.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://moca32191-dev.github.io/wash-rate/">
-<meta name="theme-color" content="#0f8f6f">
+<meta name="theme-color" content="#2f8f4e">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -19,62 +19,82 @@
 <meta property="og:description" content="Community toilet cleanliness ratings, photos and map near UTMy, Kuala Lumpur.">
 <meta property="og:url" content="https://moca32191-dev.github.io/wash-rate/">
 <meta name="twitter:card" content="summary">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%BB%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Wash Rate","url":"https://moca32191-dev.github.io/wash-rate/","description":"Community toilet cleanliness ratings and map near University of Tsukuba Malaysia (UTMy), Kuala Lumpur.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any"}</script>
 <!-- Google Search Console: paste your google-site-verification meta tag on the next line -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <style>
-:root{--bg:#f6f9f8;--card:#fff;--tx:#14231f;--mut:#5b6b66;--ac:#0f8f6f;--bd:#d9e4e0;
+:root{--bg:#f1f7ee;--card:#fff;--tx:#10241a;--mut:#587063;--ac:#2f8f4e;--ac2:#1f6f6b;--bd:#d6e6d3;--ok:#1e9e6a;--mid:#c98a00;--bad:#c0392b;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1715;--card:#16231f;--tx:#e8f1ee;--mut:#93a6a0;--ac:#3fcf9f;--bd:#27403a;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0e1715;--card:#16231f;--tx:#e8f1ee;--mut:#93a6a0;--ac:#3fcf9f;--bd:#27403a;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1a14;--card:#14261d;--tx:#e6f2ea;--mut:#8fb09d;--ac:#52c47f;--ac2:#3fb5ad;--bd:#25402f;--ok:#4cd08d;--mid:#e5b035;--bad:#ef6f5e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1a14;--card:#14261d;--tx:#e6f2ea;--mut:#8fb09d;--ac:#52c47f;--ac2:#3fb5ad;--bd:#25402f;--ok:#4cd08d;--mid:#e5b035;--bad:#ef6f5e;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:720px;margin:0 auto;padding:16px}
-h1{margin:8px 0 0;font-size:28px}h1 span{color:var(--ac)}
-.sub{color:var(--mut);margin:2px 0 14px}
+main{max-width:720px;margin:0 auto;padding:12px 16px 24px}
+.hero{border-radius:22px;padding:18px 18px 16px;margin-bottom:14px;color:#fff;
+background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M20 40c0-14 10-22 30-24 0 18-8 30-22 30-5 0-8-2-8-6z' fill='%23fff' fill-opacity='.09'/%3E%3Cpath d='M78 104c0-10 7-16 22-17 0 13-6 22-16 22-4 0-6-2-6-5z' fill='%23fff' fill-opacity='.07'/%3E%3Ccircle cx='96' cy='30' r='9' fill='%23fff' fill-opacity='.07'/%3E%3C/svg%3E"),linear-gradient(135deg,#1c6b45 0%,#2f9a5d 55%,#5fbf7a 100%);
+box-shadow:0 6px 18px rgba(31,111,75,.25)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{flex:none}
+h1{margin:0;font-size:30px;line-height:1.1;letter-spacing:-.5px}
+h1 span{color:#d8f5c8}
+.sub{margin:6px 0 12px;color:#e8f7ea}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.18);border-radius:20px;padding:3px 12px;font-size:13px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 button,select,input,textarea{font:inherit;color:var(--tx)}
-.chip{border:1px solid var(--bd);background:var(--card);border-radius:20px;padding:6px 14px;cursor:pointer}
+.chip{border:1px solid var(--bd);background:var(--card);border-radius:20px;padding:6px 14px;cursor:pointer;transition:background .15s,transform .1s}
+.chip:active{transform:scale(.97)}
 .chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
-.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:600;display:inline-block;text-decoration:none}
-.btn.ghost{background:none;color:var(--ac);border:1px solid var(--ac)}
-.btn.danger{background:#c0392b;color:#fff}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;font-weight:600;display:inline-block;text-decoration:none;box-shadow:0 2px 6px rgba(31,111,75,.25)}
+.btn.ghost{background:none;color:var(--ac);border:1px solid var(--ac);box-shadow:none}
+.btn.danger{background:var(--bad);color:#fff}
 .btn[disabled]{opacity:.6;cursor:wait}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px;display:flex;gap:12px;cursor:pointer}
-.card img,.ph{width:84px;height:84px;object-fit:cover;border-radius:10px;background:var(--bd);flex:none}
+.link{background:none;border:0;padding:2px 0;color:var(--mut);font-size:13px;cursor:pointer;text-decoration:underline}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;margin-bottom:10px;display:flex;gap:12px;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(31,111,75,.15)}
+.card img,.ph{width:84px;height:84px;object-fit:cover;border-radius:12px;background:var(--bd);flex:none}
 .score{font-weight:700;font-size:20px}
+.s-g{color:var(--ok)}.s-a{color:var(--mid)}.s-r{color:var(--bad)}
 .mut{color:var(--mut);font-size:14px}
-.tag{font-size:12px;border:1px solid var(--bd);border-radius:6px;padding:1px 6px;color:var(--mut)}
-.near{background:var(--card);border:2px solid var(--ac);border-radius:14px;padding:12px;margin-bottom:12px}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:2000}
+.tag{font-size:12px;border:1px solid var(--bd);border-radius:999px;padding:1px 8px;color:var(--mut)}
+.near{background:var(--card);border:2px solid var(--ac);border-radius:16px;padding:12px;margin-bottom:12px}
+.modal{position:fixed;inset:0;background:rgba(5,25,15,.55);display:none;align-items:flex-end;justify-content:center;z-index:2000}
 .modal.show{display:flex}
-.sheet{background:var(--bg);width:100%;max-width:720px;max-height:92%;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
-.sheet img.big{width:100%;max-height:240px;object-fit:cover;border-radius:12px}
-.lvl{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:8px 10px;margin:6px 0;cursor:pointer;width:100%;text-align:left}
+.sheet{background:var(--bg);width:100%;max-width:720px;max-height:92%;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));border-top:4px solid var(--ac)}
+.sheet img.big{width:100%;max-height:240px;object-fit:cover;border-radius:14px}
+.lvl{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:8px 10px;margin:6px 0;cursor:pointer;width:100%;text-align:left}
 .lvl.on{border-color:var(--ac);outline:2px solid var(--ac)}
 .lvl b{min-width:22px}
 label.f{display:block;margin:10px 0 2px;font-weight:600}
-input[type=text],select,textarea{width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--card)}
+input[type=text],select,textarea{width:100%;padding:9px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
 .rev{border-top:1px solid var(--bd);padding:8px 0}
-.rev img{width:96px;height:72px;object-fit:cover;border-radius:8px;margin-top:4px}
-.note{background:var(--card);border:1px dashed var(--bd);border-radius:10px;padding:8px 12px;margin-bottom:12px}
+.rev img{width:96px;height:72px;object-fit:cover;border-radius:10px;margin-top:4px}
+.note{background:var(--card);border:1px dashed var(--bd);border-radius:12px;padding:8px 12px;margin-bottom:12px}
+.warn{background:var(--card);border-left:4px solid var(--mid);border-radius:8px;padding:6px 10px;margin:6px 0}
 #mapwrap{display:none}
-#map{position:relative;z-index:0;height:60vh;min-height:320px;border-radius:14px;border:1px solid var(--bd);margin-bottom:10px}
+#map{position:relative;z-index:0;height:60vh;min-height:320px;border-radius:16px;border:1px solid var(--bd);margin-bottom:10px}
 .pin{width:42px;height:42px;border-radius:50%;color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45)}
-#pickbar{display:none;position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:1500;background:var(--ac);color:#fff;padding:10px 14px;border-radius:10px;text-align:center;font-weight:600}
+#pickbar{display:none;position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:1500;background:var(--ac);color:#fff;padding:10px 14px;border-radius:12px;text-align:center;font-weight:600}
 .legend{display:flex;gap:12px;font-size:13px;color:var(--mut);margin-bottom:10px;flex-wrap:wrap}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
 .zoom{display:block;width:fit-content;max-width:100%;cursor:zoom-in}
 .zoom input{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
 .zoom input:checked+img{position:fixed!important;inset:0;width:100%!important;height:100%!important;max-height:none!important;object-fit:contain!important;background:rgba(0,0,0,.92);z-index:3000;border-radius:0!important;margin:0!important;cursor:zoom-out}
+footer{margin-top:18px;text-align:center}
 </style>
 </head>
 <body>
 <main>
-<h1>Wash <span>Rate</span></h1>
+<header class="hero">
+<div class="brand">
+<svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="rgba(255,255,255,.22)"/><path d="M12 31c0-10 8-17 24-18 0 14-6 24-17 24-4 0-7-2-7-6z" fill="#fff"/><path d="M14 35c6-8 12-12 20-16" stroke="#2f8f4e" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+<div><h1>Wash <span>Rate</span></h1></div>
+</div>
 <p class="sub">Find a clean toilet near UTMy before you need it.</p>
+<div class="stats" id="stats"></div>
+</header>
 <div class="note mut" id="status">Loading…</div>
 <div id="near"></div>
 <div class="bar" id="views"></div>
@@ -89,6 +109,7 @@ input[type=text],select,textarea{width:100%;padding:9px;border:1px solid var(--b
 <p><button class="btn" id="addBtn">+ Add toilet</button> <button class="chip" data-refresh="1">↻ Refresh</button></p>
 <p><button class="btn ghost" id="installBtn">📲 Install app</button></p>
 <p class="mut">How scores work: a Bayesian average. Every toilet starts with 20 neutral ratings of 3, so one or two ratings cannot push the score to an extreme. As more people rate, the score moves toward the real average. Distances are straight-line.</p>
+<footer class="mut">🌿 Made at UTMy. Please keep people out of photos. See a person in a photo? Open the toilet and tap “Report”.</footer>
 </main>
 <div id="pickbar">Tap the map to place the pin</div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
@@ -104,13 +125,14 @@ var CENTER=[3.1729,101.7288];
 var PRIOR=3,K=20;
 
 var LV=[
-{n:5,t:"Spotless",d:"Dry floor, no smell, soap and paper or water available, nothing broken."},
-{n:4,t:"Clean",d:"Tidy and usable, only minor issues (a little water on the floor)."},
-{n:3,t:"Acceptable",d:"Usable, but something is missing or untidy (no soap, slight smell)."},
-{n:2,t:"Dirty",d:"Visibly dirty, wet or smelly. Use only if you must."},
-{n:1,t:"Unusable",d:"Blocked, broken, or very unhygienic. Avoid."}];
+{n:5,t:"Spotless",i:"🌿",d:"Dry floor, no smell, soap and paper or water available, nothing broken."},
+{n:4,t:"Clean",i:"🍃",d:"Tidy and usable, only minor issues (a little water on the floor)."},
+{n:3,t:"Acceptable",i:"🌱",d:"Usable, but something is missing or untidy (no soap, slight smell)."},
+{n:2,t:"Dirty",i:"🍂",d:"Visibly dirty, wet or smelly. Use only if you must."},
+{n:1,t:"Unusable",i:"🥀",d:"Blocked, broken, or very unhygienic. Avoid."}];
 var CK=["Dry floor","Soap available","Paper or water","No bad smell","Door locks"];
 var TYPES=[["m","Men"],["w","Women"],["a","Accessible / unisex"]];
+var REASONS=["A person is visible in the photo","Fake or wrong information","Inappropriate content","Other"];
 var db=null,uid=null,S=[],filter="all",view="list",sortBy="score",pos=null,map=null,layer=null,me=null,first=true,picking=false,cur={};
 
 function setStatus(t){document.getElementById("status").textContent=t}
@@ -134,7 +156,7 @@ S=mapRows(r.data);
 setStatus(S.length?"Shared data: everyone sees the same toilets and reviews.":"No toilets yet. Tap “+ Add toilet” to add the first one.");
 drawList()}
 function mapRows(rows){return rows.map(function(t){return{id:t.id,by:t.created_by,name:t.name,type:t.type,lat:t.lat,lng:t.lng,official:t.official,photo:t.photo_url||"",
-reviews:(t.reviews||[]).map(function(v){return{r:v.rating,checks:v.checks||[],text:v.comment||"",photo:v.photo_url||"",time:new Date(v.created_at).toLocaleString([],{dateStyle:"short",timeStyle:"short"})}})}});}
+reviews:(t.reviews||[]).map(function(v){return{id:v.id,by:v.created_by,r:v.rating,checks:v.checks||[],text:v.comment||"",photo:v.photo_url||"",time:new Date(v.created_at).toLocaleString([],{dateStyle:"short",timeStyle:"short"})}})}});}
 async function upload(dataUrl){
 if(!dataUrl)return null;
 var blob=await (await fetch(dataUrl)).blob();
@@ -148,14 +170,19 @@ function nrat(t){return t.reviews.length+1}
 function sumr(t){var s=t.official;t.reviews.forEach(function(r){s+=r.r});return s}
 function rawAvg(t){return sumr(t)/nrat(t)}
 function avg(t){return (PRIOR*K+sumr(t))/(K+nrat(t))}
+function band(a){return a>=4?"s-g":a>=3?"s-a":"s-r"}
 function dist(a,b,c,d){var R=6371000,p=Math.PI/180,x=(c-a)*p,y=(d-b)*p,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*p)*Math.cos(c*p)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h))}
 function dOf(t){return pos?dist(pos[0],pos[1],t.lat,t.lng):null}
 function fmt(m){return m<1000?Math.max(10,Math.round(m/10)*10)+" m":(m/1000).toFixed(1)+" km"}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function tl(k){return TYPES.filter(function(x){return x[0]==k})[0][1]}
+function lvOf(a){return LV[5-Math.round(a)]}
 function vis(t){return filter=="all"||t.type==filter}
 function gmaps(t){return "https://www.google.com/maps/dir/?api=1&destination="+t.lat+","+t.lng}
 
+function drawStats(){
+var rv=S.reduce(function(n,t){return n+t.reviews.length},0);
+document.getElementById("stats").innerHTML='<span class="stat">🚻 '+S.length+(S.length==1?' toilet':' toilets')+'</span><span class="stat">🌿 '+rv+(rv==1?' review':' reviews')+'</span>'}
 function drawBars(){
 document.getElementById("views").innerHTML='<button class="chip'+(view=="list"?' on':'')+'" data-v="list">List</button><button class="chip'+(view=="map"?' on':'')+'" data-v="map">Map</button>';
 var h='<button class="chip'+(filter=="all"?' on':'')+'" data-f="all">All</button>';
@@ -168,14 +195,15 @@ if(!pos){el.innerHTML='<button class="btn ghost" data-find="1">📍 Find nearest
 var l=S.filter(vis);
 if(!l.length){el.innerHTML='<div class="near mut">No toilets to measure yet.</div>';return}
 l.sort(function(a,b){return dOf(a)-dOf(b)});var t=l[0];
-el.innerHTML='<div class="near"><div class="mut">Nearest toilet to you</div><div><b>'+esc(t.name)+'</b></div><div><span class="score">'+avg(t).toFixed(2)+'</span> <span class="mut">/ 5 · '+tl(t.type)+' · about '+fmt(dOf(t))+' away</span></div><p style="margin:8px 0 0"><a class="btn" target="_blank" rel="noopener" href="'+gmaps(t)+'">Directions</a> <button class="btn ghost" data-open="'+t.id+'">Details</button> <button class="chip" data-find="1">↻ Update my location</button></p></div>'}
-function drawList(){drawBars();drawNear();var h="";
+el.innerHTML='<div class="near"><div class="mut">Nearest toilet to you</div><div><b>'+esc(t.name)+'</b></div><div><span class="score '+band(avg(t))+'">'+avg(t).toFixed(2)+'</span> <span class="mut">/ 5 · '+tl(t.type)+' · about '+fmt(dOf(t))+' away</span></div><p style="margin:8px 0 0"><a class="btn" target="_blank" rel="noopener" href="'+gmaps(t)+'">Directions</a> <button class="btn ghost" data-open="'+t.id+'">Details</button> <button class="chip" data-find="1">↻ Update my location</button></p></div>'}
+function drawList(){drawStats();drawBars();drawNear();var h="";
 var l=S.filter(vis);
 l.sort(function(a,b){return sortBy=="near"&&pos?dOf(a)-dOf(b):avg(b)-avg(a)});
 l.forEach(function(t){
+var lv=lvOf(avg(t));
 h+='<div class="card" data-id="'+t.id+'">'+(t.photo?'<img src="'+esc(t.photo)+'" alt="">':'<div class="ph"></div>')+
-'<div><div><b>'+esc(t.name)+'</b></div><div><span class="score">'+avg(t).toFixed(2)+'</span> <span class="mut">/ 5 · '+nrat(t)+(nrat(t)==1?' rating':' ratings')+(pos?' · '+fmt(dOf(t)):'')+'</span></div>'+
-'<span class="tag">'+tl(t.type)+'</span> <span class="tag">'+LV[5-Math.round(avg(t))].t+'</span></div></div>'});
+'<div><div><b>'+esc(t.name)+'</b></div><div><span class="score '+band(avg(t))+'">'+avg(t).toFixed(2)+'</span> <span class="mut">/ 5 · '+nrat(t)+(nrat(t)==1?' rating':' ratings')+(pos?' · '+fmt(dOf(t)):'')+'</span></div>'+
+'<span class="tag">'+tl(t.type)+'</span> <span class="tag">'+lv.i+' '+lv.t+'</span></div></div>'});
 document.getElementById("list").innerHTML=h||'<p class="mut">Nothing to show.</p>';
 if(view=="map")drawMap()}
 function initMap(){
@@ -208,24 +236,33 @@ if(!navigator.geolocation)return alert("Location is not available on this device
 navigator.geolocation.getCurrentPosition(cb,function(){alert("Could not get your location. Allow location access, or use “Pick on map”.")},{enableHighAccuracy:true,timeout:15000})}
 function show(h){document.getElementById("sheet").innerHTML=h;document.getElementById("modal").classList.add("show")}
 function hide(){document.getElementById("modal").classList.remove("show")}
-function levels(sel){var h="";LV.forEach(function(l){h+='<button type="button" class="lvl'+(sel==l.n?' on':'')+'" data-lv="'+l.n+'"><b>'+l.n+'</b><span><b>'+l.t+'</b><br><span class="mut">'+l.d+'</span></span></button>'});return h}
+function levels(sel){var h="";LV.forEach(function(l){h+='<button type="button" class="lvl'+(sel==l.n?' on':'')+'" data-lv="'+l.n+'"><b>'+l.n+'</b><span><b>'+l.i+' '+l.t+'</b><br><span class="mut">'+l.d+'</span></span></button>'});return h}
 function detail(id){var t=S.filter(function(x){return x.id==id})[0];if(!t)return;
 var h='<button class="btn ghost" data-close="1">Close</button><h2>'+esc(t.name)+'</h2>'+(t.photo?'<label class="zoom"><input type="checkbox"><img class="big" src="'+esc(t.photo)+'" alt=""></label>':'')+
-'<p><span class="score">'+avg(t).toFixed(2)+'</span> / 5 <span class="mut">(Bayesian score)</span> · '+tl(t.type)+(pos?' · about '+fmt(dOf(t))+' away':'')+
+'<p><span class="score '+band(avg(t))+'">'+avg(t).toFixed(2)+'</span> / 5 <span class="mut">(Bayesian score)</span> · '+tl(t.type)+(pos?' · about '+fmt(dOf(t))+' away':'')+
 '<br><span class="mut">Raw average '+rawAvg(t).toFixed(2)+' from '+nrat(t)+(nrat(t)==1?' rating':' ratings')+'. Team rating '+t.official+' / 5 counts as one rating.</span></p>'+
 '<p><button class="btn" data-rate="'+t.id+'">Rate after use</button> <a class="btn ghost" target="_blank" rel="noopener" href="'+gmaps(t)+'">Directions</a></p>'+
-(uid&&t.by===uid?'<p><button class="btn danger" data-del="'+t.id+'">Delete this toilet</button><br><span class="mut">You added this toilet, so only you can delete it (for example if it was added by mistake).</span></p>':'')+
+'<p><button class="link" data-report="1" data-tid="'+esc(t.id)+'" data-rid="">🚩 Report this toilet or its photo</button></p>'+
+(uid&&t.by===uid?'<p><button class="btn danger" data-del="'+t.id+'">Delete this toilet</button><br><span class="mut">You added this toilet, so only you can delete it (for example if it was added by mistake, or a person is visible in the photo).</span></p>':'')+
 '<h3>Reviews</h3>';
 if(!t.reviews.length)h+='<p class="mut">No user reviews yet.</p>';
 t.reviews.slice().reverse().forEach(function(r){h+='<div class="rev"><b>'+r.r+' / 5</b> <span class="mut">· '+esc(r.time)+'</span><br>'+esc(r.text||"")+
-(r.checks.length?'<div class="mut">'+r.checks.map(esc).join(" · ")+'</div>':'')+(r.photo?'<label class="zoom"><input type="checkbox"><img src="'+esc(r.photo)+'" alt=""></label>':'')+'</div>'});
+(r.checks.length?'<div class="mut">'+r.checks.map(esc).join(" · ")+'</div>':'')+(r.photo?'<label class="zoom"><input type="checkbox"><img src="'+esc(r.photo)+'" alt=""></label>':'')+
+'<div>'+(uid&&r.by&&r.by===uid?'<button class="link" data-delrev="'+esc(r.id)+'" data-tid="'+esc(t.id)+'">🗑 Delete my review</button>':'<button class="link" data-report="1" data-tid="'+esc(t.id)+'" data-rid="'+esc(r.id)+'">🚩 Report</button>')+'</div></div>'});
 show(h)}
 function rateForm(id){cur={id:id,r:0,photo:"",ck:{}};
 var h='<button class="btn ghost" data-close="1">Cancel</button><h2>Rate this toilet</h2><p class="mut">Pick the level that matches the description.</p>'+levels(0)+
 '<label class="f">What was good?</label>';
 CK.forEach(function(c,i){h+='<button type="button" class="chip" data-ck="'+i+'" style="margin:3px 3px 0 0">'+c+'</button>'});
-h+='<label class="f">Photo after use (optional)</label><input type="file" accept="image/*" id="pf"><label class="f">Review</label><textarea id="rt" rows="3" maxlength="500" placeholder="Anything others should know?"></textarea>'+
+h+='<label class="f">Photo after use (optional)</label><input type="file" accept="image/*" id="pf"><div class="warn mut">📷 Please do not include people in the photo.</div><label class="f">Review</label><textarea id="rt" rows="3" maxlength="500" placeholder="Anything others should know?"></textarea>'+
 '<p class="mut">Time will be saved automatically.</p><button class="btn" data-sub="1">Submit</button>';
+show(h)}
+function reportForm(tid,rid){cur={tid:tid,rid:rid||""};
+var h='<button class="btn ghost" data-close="1">Cancel</button><h2>Report '+(rid?'this review':'this toilet')+'</h2>'+
+'<p class="mut">Use this if a person is visible in a photo, or something is fake or inappropriate. The site owner will check it and remove it.</p>'+
+'<label class="f">Reason</label><select id="rr">'+REASONS.map(function(x){return'<option>'+esc(x)+'</option>'}).join("")+'</select>'+
+'<label class="f">Details (optional)</label><textarea id="rn" rows="3" maxlength="300" placeholder="Which photo? Anything else?"></textarea>'+
+'<p><button class="btn danger" data-repsub="1">Send report</button></p>';
 show(h)}
 function locText(){return typeof cur.lat=="number"?"Location set ✓ ("+cur.lat.toFixed(5)+", "+cur.lng.toFixed(5)+")":"No location yet"}
 function addForm(keep){
@@ -233,7 +270,7 @@ if(!keep)cur={photo:"",r:0};
 var h='<button class="btn ghost" data-close="1">Cancel</button><h2>Add a toilet</h2><label class="f">Name and location</label><input type="text" id="nm" maxlength="120" placeholder="e.g. Building A, 1F" value="'+esc(cur.name||"")+'">'+
 '<label class="f">Type</label><select id="ty">'+TYPES.map(function(x){return'<option value="'+x[0]+'"'+(cur.type==x[0]?' selected':'')+'>'+x[1]+'</option>'}).join("")+'</select>'+
 '<label class="f">Pin on the map</label><button type="button" class="chip" data-geo="1">📍 Use my location</button> <button type="button" class="chip" data-pick="1">🗺 Pick on map</button><div class="mut" id="locst">'+locText()+'</div>'+
-'<label class="f">Photo of the toilet</label><input type="file" accept="image/*" id="pf"><div class="mut" id="phst">'+(cur.photo?"Photo added ✓":"")+'</div><label class="f">Team rating</label>'+levels(cur.r||0)+
+'<label class="f">Photo of the toilet</label><input type="file" accept="image/*" id="pf"><div class="mut" id="phst">'+(cur.photo?"Photo added ✓":"")+'</div><div class="warn mut">📷 Please do not include people in the photo.</div><label class="f">Team rating</label>'+levels(cur.r||0)+
 '<button class="btn" data-add="1" style="margin-top:10px">Save toilet</button>';show(h)}
 function shrink(file,cb){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var w=800,k=Math.min(1,w/im.width),c=document.createElement("canvas");
 c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.7))};im.src=fr.result};fr.readAsDataURL(file)}
@@ -266,6 +303,21 @@ btn.disabled=true;btn.textContent="Deleting…";
 var r=await db.from("toilets").delete().eq("id",id).select();
 if(r.error||!r.data||!r.data.length){alert("Could not delete. Only the person who added this toilet, on the same device, can delete it."+(r.error?" ("+r.error.message+")":""));btn.disabled=false;btn.textContent="Delete this toilet";return}
 hide();await reload()}
+async function delReview(btn,rid,tid){
+if(!db)return;
+if(!confirm("Delete your review? This cannot be undone."))return;
+btn.disabled=true;btn.textContent="Deleting…";
+var r=await db.from("reviews").delete().eq("id",rid).select();
+if(r.error||!r.data||!r.data.length){alert("Could not delete. You can only delete reviews you wrote on this device."+(r.error?" ("+r.error.message+")":""));btn.disabled=false;btn.textContent="🗑 Delete my review";return}
+await reload();detail(tid)}
+async function submitReport(btn){
+if(!db)return alert("The database is not connected yet.");
+btn.disabled=true;btn.textContent="Sending…";
+try{
+var res=await db.from("reports").insert({toilet_id:String(cur.tid),review_id:cur.rid?String(cur.rid):null,reason:document.getElementById("rr").value,note:document.getElementById("rn").value||null});
+if(res.error)throw res.error;
+show('<h2>Thank you 🌿</h2><p>Your report was sent. The site owner will check it and remove the photo or post if needed.</p><button class="btn" data-close="1">Close</button>')}
+catch(e){alert("Could not send the report: "+(e.message||e));btn.disabled=false;btn.textContent="Send report"}}
 document.addEventListener("change",function(e){if(e.target.id=="pf"&&e.target.files[0])shrink(e.target.files[0],function(d){cur.photo=d;var p=document.getElementById("phst");if(p)p.textContent="Photo added ✓"})});
 document.addEventListener("click",function(e){var el=e.target.closest("button,.card,.modal");if(!el)return;var d=el.dataset;
 if(el.id=="modal"&&e.target===el)return hide();
@@ -282,6 +334,9 @@ else if(d.close){picking=false;document.getElementById("pickbar").style.display=
 else if(d.geo){locate(function(p){cur.lat=p.coords.latitude;cur.lng=p.coords.longitude;document.getElementById("locst").textContent=locText()})}
 else if(d.pick){cur.name=document.getElementById("nm").value;cur.type=document.getElementById("ty").value;hide();picking=true;document.getElementById("pickbar").style.display="block";setView("map")}
 else if(d.rate)rateForm(d.rate);
+else if(d.report)reportForm(d.tid,d.rid);
+else if(d.repsub)submitReport(el);
+else if(d.delrev)delReview(el,d.delrev,d.tid);
 else if(d.del)delToilet(el,d.del);
 else if(d.lv){cur.r=+d.lv;document.querySelectorAll(".lvl").forEach(function(b){b.classList.toggle("on",b.dataset.lv==d.lv)})}
 else if(d.ck){var i=d.ck;cur.ck[i]=!cur.ck[i];el.classList.toggle("on",!!cur.ck[i])}

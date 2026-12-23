@@ -7,6 +7,7 @@
 <meta name="description" content="Wash Rate is a community map and rating site for toilet cleanliness near University of Tsukuba Malaysia (UTMy), Kuala Lumpur. Find the nearest clean toilet, see ratings, photos and distance.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://moca32191-dev.github.io/wash-rate/">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#19b5e3">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -98,6 +99,18 @@ input[type=text],input[type=email],input[type=password],select,textarea{width:10
 .zoom input{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
 .zoom input:checked+img{position:fixed!important;inset:0;width:100%!important;height:100%!important;max-height:none!important;object-fit:contain!important;background:rgba(0,0,0,.92);z-index:3000;border-radius:0!important;margin:0!important;border:0!important;cursor:zoom-out}
 footer{margin-top:18px;text-align:center}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .chip{background:linear-gradient(180deg,rgba(44,108,144,.95),rgba(16,66,98,.95));color:#e6f6ff;border-color:rgba(150,215,245,.55);box-shadow:0 2px 6px rgba(0,20,40,.45),inset 0 1px 0 rgba(255,255,255,.25)}
+:root:not([data-theme="light"]) .chip.on{background:linear-gradient(180deg,#c6f7a0 0%,#6fd24b 48%,#3aa73a 52%,#7edc5a 100%);color:#fff;border-color:#2f8f2f;text-shadow:0 1px 1px rgba(0,70,0,.5)}
+:root:not([data-theme="light"]) .btn.ghost{background:linear-gradient(180deg,rgba(44,108,144,.95),rgba(16,66,98,.95));color:#bff1ff;border-color:rgba(100,215,250,.8);box-shadow:0 2px 6px rgba(0,20,40,.45),inset 0 1px 0 rgba(255,255,255,.25)}
+:root:not([data-theme="light"]) .lvl{background:rgba(16,66,98,.8);color:#e6f6ff;box-shadow:none}
+:root:not([data-theme="light"]) .lvl.on{background:rgba(30,120,165,.9)}
+:root:not([data-theme="light"]) .note,:root:not([data-theme="light"]) .warn,:root:not([data-theme="light"]) main>p.mut,:root:not([data-theme="light"]) footer,:root:not([data-theme="light"]) .legend,:root:not([data-theme="light"]) #list>p.mut{background:rgba(6,36,60,.78);border-color:rgba(150,215,245,.35);color:#b9dcec}
+:root:not([data-theme="light"]) .tag{background:rgba(255,255,255,.1);color:#c9e6f3}
+:root:not([data-theme="light"]) .card img,:root:not([data-theme="light"]) .ph{background:rgba(60,130,170,.5)}
+:root:not([data-theme="light"]) .link{color:#a9d3e6}
+}
+
 #aqua,#aquaFront{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 #aquaFront{z-index:5}
 #aqua::before{content:"";position:absolute;left:0;right:0;top:0;height:65%;background:linear-gradient(105deg,transparent 18%,rgba(255,255,255,.28) 27%,transparent 37%,transparent 52%,rgba(255,255,255,.2) 60%,transparent 70%,transparent 82%,rgba(255,255,255,.16) 88%,transparent 95%);-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
